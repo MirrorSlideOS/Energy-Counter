@@ -223,6 +223,15 @@
       z-index: 1;
     }
 
+    .conduit svg,
+    .conduit svg * ,
+    .conduit-meta,
+    #packet {
+      pointer-events: none;
+    }
+
+    .conduit.is-blocked { z-index: 6; }
+
     .conduit svg {
       width: 100%;
       height: 100%;
@@ -688,7 +697,7 @@
 
     .payload-readout {
       position: absolute;
-      z-index: 4;
+      z-index: 2;
       width: min(340px, 48%);
       padding: 8px 10px;
       border: 1px solid rgba(0, 240, 255, 0.55);
@@ -802,14 +811,27 @@
     .midblock {
       position: absolute;
       left: 50%;
-      top: 34%;
+      top: 46%;
       transform: translate(-50%, -50%);
       width: min(300px, 94%);
-      z-index: 6;
+      z-index: 20;
       padding: 8px 8px 10px;
       border: 1px solid var(--gold);
-      background: rgba(8, 6, 16, 0.94);
+      background: rgba(8, 6, 16, 0.96);
       box-shadow: 0 0 18px rgba(255, 213, 106, 0.28), 0 0 12px rgba(196, 77, 255, 0.25);
+    }
+
+    #mid-cipher {
+      pointer-events: none;
+      max-height: 4.4em;
+      overflow: hidden;
+    }
+
+    .mid-form,
+    #mid-key,
+    #mid-btn {
+      position: relative;
+      z-index: 2;
     }
 
     .midblock[hidden] { display: none; }
@@ -964,8 +986,8 @@
           <div class="station-readout" id="readout-send">Idle<br>0.0 J</div>
         </div>
 
-        <div class="conduit" id="conduit" aria-hidden="true">
-          <svg id="wire-svg" viewBox="0 0 600 220" preserveAspectRatio="none">
+        <div class="conduit" id="conduit">
+          <svg id="wire-svg" viewBox="0 0 600 220" preserveAspectRatio="none" aria-hidden="true">
             <defs>
               <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stop-color="#00f0ff"/>
@@ -988,7 +1010,7 @@
               <path d="M-2.5 3.5 C-5 2 -5.2 -1.5 -2.8 -4 C-1 -5.8 1 -5.8 2.8 -4 C5.2 -1.5 5 2 2.5 3.5 Z" fill="#ffb020" stroke="#fff3c4" stroke-width="0.6"/>
             </g>
           </svg>
-          <div id="midblock" class="midblock" data-midblock-marker="wire-midpoint-block" data-testid="midblock" data-blocked="0" hidden>
+          <div id="midblock" class="midblock" data-midblock-marker="wire-midpoint-block" data-overlay-fix="midpoint-input-clear" data-testid="midblock" data-blocked="0" hidden>
             <div class="midblock-kicker">Wire midpoint · demo cipher</div>
             <code id="mid-cipher" class="mid-cipher" data-testid="mid-cipher"></code>
             <form id="mid-form" class="mid-form" autocomplete="off">
@@ -1287,6 +1309,7 @@
         pauseAccum: 0,
         recvCommitted: false,
         decrypting: false,
+        blockFocused: false,
         failTimer: 0
       };
 
@@ -1602,14 +1625,12 @@
         els.payload.hidden = false;
         els.payload.setAttribute("data-mode", cipher ? "cipher" : "plain");
         if (cipher) {
-          els.payloadBody.textContent = (state.seal && state.seal.hex) ? state.seal.hex : "Encrypting";
-          els.payloadTag.textContent = "";
-          els.payloadTag.hidden = true;
-        } else {
-          els.payloadBody.textContent = state.passage.text;
-          els.payloadTag.textContent = state.passage.tag;
-          els.payloadTag.hidden = false;
+          hidePayload();
+          return;
         }
+        els.payloadBody.textContent = state.passage.text;
+        els.payloadTag.textContent = state.passage.tag;
+        els.payloadTag.hidden = false;
         if (view && view.phase === "send") {
           placePayloadNear(els.osiSend.querySelector(".osi-layer.is-active"), 8, -4);
         } else if (view && view.phase === "recv") {
@@ -1701,6 +1722,8 @@
         els.midblock.hidden = true;
         els.midblock.setAttribute("data-blocked", "0");
         els.midblock.classList.remove("is-fail");
+        if (els.conduit) els.conduit.classList.remove("is-blocked");
+        state.blockFocused = false;
       }
 
       function paintMidblock() {
@@ -1709,11 +1732,16 @@
           renderQueue();
           return;
         }
+        els.conduit.classList.add("is-blocked");
         els.midblock.hidden = false;
         els.midblock.setAttribute("data-blocked", "1");
         if (state.seal && state.seal.hex) {
           els.midCipher.textContent = state.seal.hex;
           els.midForm.hidden = false;
+          if (!state.blockFocused && els.midInput) {
+            state.blockFocused = true;
+            els.midInput.focus({ preventScroll: true });
+          }
         } else {
           els.midCipher.textContent = "Encrypting";
           els.midForm.hidden = true;
@@ -2016,6 +2044,7 @@
         state.pauseAccum = 0;
         state.recvCommitted = false;
         state.decrypting = false;
+        state.blockFocused = false;
         state.phase = "transfer";
         state.phaseStart = performance.now();
         state.currentSend = 0;
@@ -2135,6 +2164,11 @@
       els.recvFile.addEventListener("change", onPickImage);
       els.reset.addEventListener("click", resetAll);
       els.midForm.addEventListener("submit", onDecrypt);
+      els.midInput.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter") return;
+        ev.preventDefault();
+        onDecrypt(ev);
+      });
       els.tier.addEventListener("change", previewMeta);
       els.size.addEventListener("change", previewMeta);
       els.build.addEventListener("change", previewMeta);
