@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Light Bulb Energy Counter</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23ffd56a'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #07060d;
+      --bg-2: #0d0a16;
+      --panel: rgba(14, 10, 24, 0.92);
+      --purple: #c44dff;
+      --purple-dim: #6a1ab8;
+      --cyan: #00f0ff;
+      --cyan-dim: #0a7a86;
+      --gold: #ffd56a;
+      --gold-hot: #ffe9a8;
+      --gold-deep: #ffb020;
+      --text: #e8e4f2;
+      --muted: #8a8498;
+      --line: rgba(196, 77, 255, 0.45);
+      --danger: #ff5ad5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(196, 77, 255, 0.16), transparent 50%),
+        radial-gradient(ellipse 40% 30% at 10% 80%, rgba(0, 240, 255, 0.06), transparent 50%),
+        radial-gradient(ellipse 40% 30% at 90% 80%, rgba(255, 213, 106, 0.05), transparent 50%),
+        linear-gradient(180deg, #0a0814 0%, var(--bg) 40%, #08070e 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(196, 77, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 80% at 50% 40%, #000 30%, transparent 80%);
+      z-index: 0;
+    }
+
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 3px,
+        rgba(0, 0, 0, 0.12) 3px,
+        rgba(0, 0, 0, 0.12) 4px
+      );
+      opacity: 0.35;
+      z-index: 50;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px 22px 16px;
+    }
+
+    header.top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .title-block h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #fff;
+      text-shadow: 0 0 18px rgba(196, 77, 255, 0.55), 0 0 2px var(--cyan);
+    }
+
+    .title-block p {
+      margin-top: 4px;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .est-badge {
+      flex-shrink: 0;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      padding: 6px 10px;
+      text-transform: uppercase;
+      box-shadow: 0 0 12px rgba(255, 213, 106, 0.25);
+      background: rgba(255, 176, 32, 0.08);
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow:
+        0 0 0 1px rgba(0, 240, 255, 0.08) inset,
+        0 0 28px rgba(107, 26, 184, 0.18);
+      position: relative;
+    }
+
+    .panel::before,
+    .panel::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+    }
+    .panel::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid var(--cyan);
+      border-left: 2px solid var(--cyan);
+    }
+    .panel::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid var(--purple);
+      border-right: 2px solid var(--purple);
+    }
+
+    .stage {
+      padding: 18px 18px 12px;
+      margin-bottom: 14px;
+    }
+
+    .stage-row {
+      display: grid;
+      grid-template-columns: 200px 1fr 200px;
+      gap: 0;
+      align-items: center;
+      min-height: 300px;
+    }
+
+    .station {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .station-tag {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .station.recv .station-tag { color: var(--purple); }
+
+    .bulb-wrap {
+      width: 150px;
+      height: 230px;
+      position: relative;
+    }
+
+    .bulb-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .halo {
+      opacity: 0;
+      transform-origin: 70px 80px;
+      transition: opacity 0.15s linear, transform 0.15s linear;
+    }
+
+    .filament {
+      transition: stroke 0.15s linear, opacity 0.15s linear, filter 0.15s linear;
+    }
+
+    .glass-fill {
+      transition: fill 0.15s linear;
+    }
+
+    .station-readout {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-align: center;
+      min-height: 2.4em;
+    }
+
+    .station-readout strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .conduit {
+      position: relative;
+      height: 220px;
+      margin: 0 -92px;
+      z-index: 1;
+    }
+
+    .conduit svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .conduit-meta {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      width: 90%;
+      text-align: center;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      line-height: 1.45;
+    }
+
+    .conduit-meta .live {
+      color: var(--cyan);
+    }
+
+    .progress {
+      margin: 8px 18px 4px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .progress > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--gold));
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .hud {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric {
+      padding: 12px 14px 14px;
+    }
+
+    .metric .k {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .metric .k .pill {
+      border: 1px solid rgba(255, 213, 106, 0.4);
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      padding: 1px 5px;
+      font-size: 0.58rem;
+    }
+
+    .metric .v {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 1.15rem;
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+      line-height: 1.2;
+    }
+
+    .metric .v.gold { color: var(--gold); text-shadow: 0 0 10px rgba(255, 213, 106, 0.35); }
+    .metric .v.purple { color: #e39bff; text-shadow: 0 0 10px rgba(196, 77, 255, 0.4); }
+
+    .metric .sub {
+      margin-top: 3px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      padding: 14px 16px 16px;
+      margin-bottom: 14px;
+    }
+
+    .ctrl-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px 16px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    select {
+      color-scheme: dark;
+      background: #140e22;
+      color: var(--text);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+      min-width: 170px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px var(--cyan);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--cyan);
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.18), rgba(0, 240, 255, 0.05));
+      color: var(--cyan);
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 10px 18px;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.15);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(0, 240, 255, 0.22);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .btn.send {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: linear-gradient(180deg, rgba(255, 213, 106, 0.2), rgba(255, 176, 32, 0.06));
+      box-shadow: 0 0 16px rgba(255, 213, 106, 0.2);
+    }
+
+    .btn.send:hover:not(:disabled) {
+      background: rgba(255, 213, 106, 0.22);
+      box-shadow: 0 0 22px rgba(255, 213, 106, 0.4);
+    }
+
+    .btn.reset {
+      border-color: var(--purple);
+      color: #e39bff;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 18px;
+      align-items: center;
+      margin-left: auto;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border: 1px solid var(--cyan);
+      background: #140e22;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .toggle input:checked {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+    }
+
+    .toggle input:checked::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: #07060d;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hint kbd {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 0 5px;
+      color: var(--text);
+    }
+
+    .notes {
+      padding: 12px 16px 10px;
+      margin-bottom: 10px;
+    }
+
+    .notes h2 {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .notes p, .notes li {
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .notes ul {
+      padding-left: 16px;
+    }
+
+    footer.foot {
+      text-align: center;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 4px 0 8px;
+    }
+
+    footer.foot span {
+      color: var(--cyan);
+      text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
+    }
+
+    @media (max-width: 860px) {
+      .stage-row {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 160px auto;
+      }
+      .hud { grid-template-columns: 1fr 1fr; }
+      .toggles { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-block">
+        <h1>Light Bulb Energy Counter</h1>
+        <p>Sending and receiving light bulbs over a connection</p>
+      </div>
+      <div class="est-badge">Estimates</div>
+    </header>
+
+    <section class="panel stage" aria-label="Connection stage">
+      <div class="stage-row">
+        <div class="station send" id="station-send">
+          <div class="station-tag">Send end</div>
+          <div class="bulb-wrap" id="bulb-send" data-testid="bulb-send" data-glow="0">
+            <svg viewBox="0 0 140 220" aria-hidden="true">
+              <defs>
+                <radialGradient id="sendHalo" cx="50%" cy="40%" r="50%">
+                  <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.95"/>
+                  <stop offset="45%" stop-color="#ffb020" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#ff8a00" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="sendGlass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#9ffcff" stop-opacity="0.28"/>
+                  <stop offset="50%" stop-color="#c44dff" stop-opacity="0.10"/>
+                  <stop offset="100%" stop-color="#1a1430" stop-opacity="0.35"/>
+                </linearGradient>
+                <filter id="sendBlur" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="8"/>
+                </filter>
+              </defs>
+              <ellipse class="halo" cx="70" cy="78" rx="64" ry="72" fill="url(#sendHalo)" filter="url(#sendBlur)"/>
+              <path class="glass-fill" d="M42 128 C24 118 22 92 22 74 C22 38 44 16 70 16 C96 16 118 38 118 74 C118 92 116 118 98 128 Z" fill="url(#sendGlass)" stroke="#7af8ff" stroke-width="1.4"/>
+              <path d="M58 128 L58 142 L82 142 L82 128" fill="#1a1428" stroke="#8a8498" stroke-width="1.2"/>
+              <path d="M54 142 L54 196 L86 196 L86 142 Z" fill="#2a2438" stroke="#c4c0d0" stroke-width="1.2"/>
+              <path d="M56 150 H84 M56 158 H84 M56 166 H84 M56 174 H84 M56 182 H84" stroke="#8a8498" stroke-width="1.1"/>
+              <rect x="62" y="196" width="16" height="6" rx="1" fill="#c4c0d0"/>
+              <path class="filament" d="M62 126 L62 86 C62 86 70 78 70 70 C70 78 78 86 78 86 L78 126" fill="none" stroke="#5a5240" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="filament coil" d="M62 92 C66 86 74 86 78 92 M62 100 C66 94 74 94 78 100 M62 108 C66 102 74 102 78 108" fill="none" stroke="#5a5240" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="station-readout" id="readout-send">Idle<br>0.0 J</div>
+        </div>
+
+        <div class="conduit" aria-hidden="true">
+          <svg id="wire-svg" viewBox="0 0 600 220" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#00f0ff"/>
+                <stop offset="50%" stop-color="#c44dff"/>
+                <stop offset="100%" stop-color="#c44dff"/>
+              </linearGradient>
+              <filter id="packetGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="4" result="b"/>
+                <feMerge>
+                  <feMergeNode in="b"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <path id="wire-under" d="M 0 110 C 150 70, 450 150, 600 110" fill="none" stroke="rgba(107,26,184,0.55)" stroke-width="6"/>
+            <path id="wire-path" d="M 0 110 C 150 70, 450 150, 600 110" fill="none" stroke="url(#wireGrad)" stroke-width="2.2" stroke-dasharray="8 8"/>
+            <g id="packet" filter="url(#packetGlow)" opacity="0">
+              <circle r="11" fill="#ffd56a" fill-opacity="0.25"/>
+              <circle r="5.5" fill="#ffe9a8"/>
+              <path d="M-2.5 3.5 C-5 2 -5.2 -1.5 -2.8 -4 C-1 -5.8 1 -5.8 2.8 -4 C5.2 -1.5 5 2 2.5 3.5 Z" fill="#ffb020" stroke="#fff3c4" stroke-width="0.6"/>
+            </g>
+          </svg>
+          <div class="conduit-meta" id="conduit-meta">
+            Dial-up · 33.6 kbps<br>
+            <span class="live">True time — · On screen —</span>
+          </div>
+        </div>
+
+        <div class="station recv" id="station-recv">
+          <div class="station-tag">Receive end</div>
+          <div class="bulb-wrap" id="bulb-recv" data-testid="bulb-recv" data-glow="0">
+            <svg viewBox="0 0 140 220" aria-hidden="true">
+              <defs>
+                <radialGradient id="recvHalo" cx="50%" cy="40%" r="50%">
+                  <stop offset="0%" stop-color="#ffe9a8" stop-opacity="0.95"/>
+                  <stop offset="45%" stop-color="#ffb020" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#ff8a00" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="recvGlass" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#e39bff" stop-opacity="0.30"/>
+                  <stop offset="50%" stop-color="#00f0ff" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#1a1430" stop-opacity="0.35"/>
+                </linearGradient>
+                <filter id="recvBlur" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="8"/>
+                </filter>
+              </defs>
+              <ellipse class="halo" cx="70" cy="78" rx="64" ry="72" fill="url(#recvHalo)" filter="url(#recvBlur)"/>
+              <path class="glass-fill" d="M42 128 C24 118 22 92 22 74 C22 38 44 16 70 16 C96 16 118 38 118 74 C118 92 116 118 98 128 Z" fill="url(#recvGlass)" stroke="#e39bff" stroke-width="1.4"/>
+              <path d="M58 128 L58 142 L82 142 L82 128" fill="#1a1428" stroke="#8a8498" stroke-width="1.2"/>
+              <path d="M54 142 L54 196 L86 196 L86 142 Z" fill="#2a2438" stroke="#c4c0d0" stroke-width="1.2"/>
+              <path d="M56 150 H84 M56 158 H84 M56 166 H84 M56 174 H84 M56 182 H84" stroke="#8a8498" stroke-width="1.1"/>
+              <rect x="62" y="196" width="16" height="6" rx="1" fill="#c4c0d0"/>
+              <path class="filament" d="M62 126 L62 86 C62 86 70 78 70 70 C70 78 78 86 78 86 L78 126" fill="none" stroke="#5a5240" stroke-width="1.8" stroke-linecap="round"/>
+              <path class="filament coil" d="M62 92 C66 86 74 86 78 92 M62 100 C66 94 74 94 78 100 M62 108 C66 102 74 102 78 108" fill="none" stroke="#5a5240" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="station-readout" id="readout-recv">Idle<br>0.0 J</div>
+        </div>
+      </div>
+      <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+    </section>
+
+    <section class="hud" aria-label="Live energy counters">
+      <article class="panel metric">
+        <div class="k">Energy per send <span class="pill">Estimate</span></div>
+        <div class="v gold" id="per-send" data-testid="energy-per-send" data-joules="0">0.0 J</div>
+        <div class="sub" id="per-send-wh">0.000 Wh</div>
+      </article>
+      <article class="panel metric">
+        <div class="k">Energy per receive <span class="pill">Estimate</span></div>
+        <div class="v purple" id="per-recv" data-testid="energy-per-receive" data-joules="0">0.0 J</div>
+        <div class="sub" id="per-recv-wh">0.000 Wh</div>
+      </article>
+      <article class="panel metric">
+        <div class="k">Combined total <span class="pill">Estimate</span></div>
+        <div class="v" id="total-combined" data-testid="total-combined" data-joules="0">0.0 J</div>
+        <div class="sub" id="total-combined-wh">0.000 Wh</div>
+      </article>
+      <article class="panel metric">
+        <div class="k">Send total <span class="pill">Estimate</span></div>
+        <div class="v gold" id="total-send" data-testid="total-send" data-joules="0">0.0 J</div>
+        <div class="sub" id="total-send-wh">0.000 Wh</div>
+      </article>
+      <article class="panel metric">
+        <div class="k">Receive total <span class="pill">Estimate</span></div>
+        <div class="v purple" id="total-recv" data-testid="total-receive" data-joules="0">0.0 J</div>
+        <div class="sub" id="total-recv-wh">0.000 Wh</div>
+      </article>
+      <article class="panel metric">
+        <div class="k">Operations</div>
+        <div class="v" id="ops-count">0 / 0</div>
+        <div class="sub"><span id="count-send" data-testid="count-send" data-count="0">0 sends</span> · <span id="count-recv" data-testid="count-receive" data-count="0">0 receives</span></div>
+      </article>
+    </section>
+
+    <section class="panel controls">
+      <div class="ctrl-row">
+        <button class="btn send" id="btn-send" data-testid="send-btn" type="button">Send</button>
+        <label class="field">Connection
+          <select id="sel-tier" data-testid="tier-select">
+            <option value="dialup">Dial-up 33.6 kbps</option>
+            <option value="dsl">DSL 1 Mbps</option>
+            <option value="cable">Cable 10 Mbps</option>
+            <option value="fiber">Fiber 500 Mbps</option>
+          </select>
+        </label>
+        <label class="field">File size
+          <select id="sel-size" data-testid="size-select">
+            <option value="50kb">50 KB</option>
+            <option value="200kb">200 KB</option>
+            <option value="6.3mb">6.3 MB</option>
+          </select>
+        </label>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="tog-build" data-testid="build-toggle"> Include GitHub Pages build</label>
+          <label class="toggle"><input type="checkbox" id="tog-auto" data-testid="auto-toggle"> Auto-send</label>
+          <button class="btn reset" id="btn-reset" data-testid="reset-btn" type="button">Reset</button>
+        </div>
+      </div>
+      <p class="hint">Press <kbd>Space</kbd> to send. On-screen travel is log-compressed so a 25 min dial-up transfer plays in about 8 s; the true time is shown on the connection.</p>
+    </section>
+
+    <section class="panel notes">
+      <h2>Assumptions</h2>
+      <ul>
+        <li>These are rough estimates, not measurements. Figures are labeled estimates throughout.</li>
+        <li>Transfer time = size / upload speed, using 50,000 / 200,000 / 6,300,000 bytes and 33.6 kbps, 1 Mbps, 10 Mbps, or 500 Mbps.</li>
+        <li>Send-side transfer energy = edge gear power × time + network 21.6 J/MB (0.006 kWh/GB). Gear draw: dial-up 5 W, DSL 8 W, cable 10 W, fiber 12 W.</li>
+        <li>Receive energy assumes the receiver sees the same network share (21.6 J/MB) plus its own gear at the same tier for the same download time. This is an assumption.</li>
+        <li>GitHub Pages build, when the toggle is on, adds a 900 J midpoint (range 450–1,350 J / 0.1–0.4 Wh) on the send side once per send.</li>
+        <li>Home gear is always on, so the true marginal energy is near zero.</li>
+      </ul>
+    </section>
+
+    <footer class="foot">Powered by <span>Shock OS</span></footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var NETWORK_J_PER_MB = 21.6;
+      var BUILD_J = 900;
+      var BUILD_ANIM_S = 1.35;
+      var DIM_S = 0.7;
+      var AUTO_GAP_S = 0.45;
+
+      var TIERS = {
+        dialup: { id: "dialup", name: "Dial-up", speedLabel: "33.6 kbps", bps: 33600, watts: 5 },
+        dsl: { id: "dsl", name: "DSL", speedLabel: "1 Mbps", bps: 1000000, watts: 8 },
+        cable: { id: "cable", name: "Cable", speedLabel: "10 Mbps", bps: 10000000, watts: 10 },
+        fiber: { id: "fiber", name: "Fiber", speedLabel: "500 Mbps", bps: 500000000, watts: 12 }
+      };
+
+      var SIZES = {
+        "50kb": { id: "50kb", label: "50 KB", bytes: 50000 },
+        "200kb": { id: "200kb", label: "200 KB", bytes: 200000 },
+        "6.3mb": { id: "6.3mb", label: "6.3 MB", bytes: 6300000 }
+      };
+
+      var els = {
+        tier: document.getElementById("sel-tier"),
+        size: document.getElementById("sel-size"),
+        build: document.getElementById("tog-build"),
+        auto: document.getElementById("tog-auto"),
+        send: document.getElementById("btn-send"),
+        reset: document.getElementById("btn-reset"),
+        perSend: document.getElementById("per-send"),
+        perSendWh: document.getElementById("per-send-wh"),
+        perRecv: document.getElementById("per-recv"),
+        perRecvWh: document.getElementById("per-recv-wh"),
+        totalSend: document.getElementById("total-send"),
+        totalSendWh: document.getElementById("total-send-wh"),
+        totalRecv: document.getElementById("total-recv"),
+        totalRecvWh: document.getElementById("total-recv-wh"),
+        totalCombined: document.getElementById("total-combined"),
+        totalCombinedWh: document.getElementById("total-combined-wh"),
+        opsCount: document.getElementById("ops-count"),
+        countSend: document.getElementById("count-send"),
+        countRecv: document.getElementById("count-recv"),
+        bulbSend: document.getElementById("bulb-send"),
+        bulbRecv: document.getElementById("bulb-recv"),
+        readoutSend: document.getElementById("readout-send"),
+        readoutRecv: document.getElementById("readout-recv"),
+        conduitMeta: document.getElementById("conduit-meta"),
+        progress: document.getElementById("progress-bar"),
+        packet: document.getElementById("packet"),
+        wirePath: document.getElementById("wire-path")
+      };
+
+      var state = {
+        phase: "idle",
+        committedSend: 0,
+        committedRecv: 0,
+        currentSend: 0,
+        currentRecv: 0,
+        lastSend: 0,
+        lastRecv: 0,
+        sendCount: 0,
+        recvCount: 0,
+        sendGlow: 0,
+        recvGlow: 0,
+        packetT: 0,
+        progress: 0,
+        est: null,
+        phaseStart: 0,
+        dimStart: 0,
+        autoTimer: 0,
+        raf: 0,
+        dash: 0
+      };
+
+      function animDuration(realSeconds) {
+        return 0.4 + 2.5 * Math.log10(1 + realSeconds);
+      }
+
+      function estimate(tier, size, includeBuild) {
+        var seconds = size.bytes / (tier.bps / 8);
+        var mb = size.bytes / 1000000;
+        var networkJ = NETWORK_J_PER_MB * mb;
+        var gearJ = tier.watts * seconds;
+        var transferJ = gearJ + networkJ;
+        var buildJ = includeBuild ? BUILD_J : 0;
+        return {
+          tier: tier,
+          size: size,
+          includeBuild: includeBuild,
+          seconds: seconds,
+          mb: mb,
+          networkJ: networkJ,
+          gearJ: gearJ,
+          sendTransferJ: transferJ,
+          recvTransferJ: transferJ,
+          buildJ: buildJ,
+          sendJ: transferJ + buildJ,
+          recvJ: transferJ,
+          animS: animDuration(seconds)
+        };
+      }
+
+      function currentInputs() {
+        return estimate(
+          TIERS[els.tier.value],
+          SIZES[els.size.value],
+          els.build.checked
+        );
+      }
+
+      function formatJ(j) {
+        if (!isFinite(j) || j === 0) return "0.0 J";
+        var abs = Math.abs(j);
+        var sign = j < 0 ? "-" : "";
+        if (abs < 10) return sign + abs.toFixed(1) + " J";
+        if (abs < 1000) return sign + (Math.round(abs * 10) / 10).toFixed(abs >= 100 ? 0 : 1).replace(/\.0$/, "") + " J";
+        return sign + Math.round(abs).toLocaleString("en-US") + " J";
+      }
+
+      function formatWh(j) {
+        var wh = j / 3600;
+        if (wh === 0) return "0.000 Wh";
+        if (Math.abs(wh) >= 1) return wh.toFixed(2) + " Wh";
+        if (Math.abs(wh) >= 0.01) return wh.toFixed(3) + " Wh";
+        if (Math.abs(wh) >= 0.001) return wh.toFixed(4) + " Wh";
+        return wh.toFixed(5) + " Wh";
+      }
+
+      function formatTime(s) {
+        if (s < 0.01) {
+          var ms = s * 1000;
+          return (ms < 1 ? ms.toFixed(2) : ms.toFixed(1)) + " ms";
+        }
+        if (s < 1) return s.toFixed(2) + " s";
+        if (s < 60) {
+          var rounded = Math.round(s * 10) / 10;
+          return (Number.isInteger(rounded) ? rounded.toFixed(0) : rounded.toFixed(1)) + " s";
+        }
+        var m = Math.floor(s / 60);
+        var sec = Math.round(s % 60);
+        if (sec === 60) { m += 1; sec = 0; }
+        return m + " min " + sec + " s";
+      }
+
+      function glowFromEnergy(j) {
+        if (j <= 0) return 0;
+        return Math.max(0, Math.min(1, Math.log10(1 + j) / Math.log10(1 + 8000)));
+      }
+
+      function setEnergyText(el, whEl, joules) {
+        el.textContent = formatJ(joules);
+        el.setAttribute("data-joules", String(joules));
+        if (whEl) whEl.textContent = formatWh(joules);
+      }
+
+      function applyGlow(wrap, amount) {
+        var g = Math.max(0, Math.min(1, amount));
+        wrap.setAttribute("data-glow", g.toFixed(4));
+        var halo = wrap.querySelector(".halo");
+        var filaments = wrap.querySelectorAll(".filament");
+        var glass = wrap.querySelector(".glass-fill");
+        if (halo) {
+          halo.style.opacity = String(g * 0.95);
+          halo.style.transform = "scale(" + (0.72 + g * 0.55) + ")";
+        }
+        var hot = 90 + Math.round(g * 165);
+        var color = g < 0.08
+          ? "#5a5240"
+          : "rgb(" + 255 + ", " + Math.round(180 + g * 60) + ", " + Math.round(80 + g * 80) + ")";
+        filaments.forEach(function (f) {
+          f.style.stroke = color;
+          f.style.opacity = String(0.55 + g * 0.45);
+          f.style.filter = g > 0.05 ? "drop-shadow(0 0 " + (2 + g * 8) + "px #ffd56a)" : "none";
+        });
+        if (glass) {
+          var a = 0.12 + g * 0.35;
+          glass.style.fill = "rgba(" + hot + ", " + Math.round(200 + g * 40) + ", " + Math.round(80 + g * 40) + ", " + a + ")";
+        }
+      }
+
+      function setPacket(t, visible) {
+        var path = els.wirePath;
+        if (!path || typeof path.getTotalLength !== "function") return;
+        var len = path.getTotalLength();
+        var pt = path.getPointAtLength(Math.max(0, Math.min(1, t)) * len);
+        els.packet.setAttribute("transform", "translate(" + pt.x + " " + pt.y + ")");
+        els.packet.setAttribute("opacity", visible ? "1" : "0");
+      }
+
+      function previewMeta() {
+        if (state.phase !== "idle") return;
+        var est = currentInputs();
+        els.conduitMeta.innerHTML =
+          est.tier.name + " · " + est.tier.speedLabel + " · " + est.size.label +
+          (est.includeBuild ? " · Pages build on" : "") +
+          "<br><span class=\"live\">True time " + formatTime(est.seconds) +
+          " · On screen " + formatTime(est.animS) +
+          (est.includeBuild ? " + " + formatTime(BUILD_ANIM_S) + " build" : "") +
+          "</span>";
+      }
+
+      function updateHUD() {
+        var perSend = (state.phase === "transfer" || state.phase === "build") ? state.currentSend : state.lastSend;
+        var perRecv = (state.phase === "transfer") ? state.currentRecv : state.lastRecv;
+        var sendTotal = state.committedSend + state.currentSend;
+        var recvTotal = state.committedRecv + state.currentRecv;
+        setEnergyText(els.perSend, els.perSendWh, perSend);
+        setEnergyText(els.perRecv, els.perRecvWh, perRecv);
+        setEnergyText(els.totalSend, els.totalSendWh, sendTotal);
+        setEnergyText(els.totalRecv, els.totalRecvWh, recvTotal);
+        setEnergyText(els.totalCombined, els.totalCombinedWh, sendTotal + recvTotal);
+        els.opsCount.textContent = state.sendCount + " / " + state.recvCount;
+        els.countSend.textContent = state.sendCount + (state.sendCount === 1 ? " send" : " sends");
+        els.countRecv.textContent = state.recvCount + (state.recvCount === 1 ? " receive" : " receives");
+        els.countSend.setAttribute("data-count", String(state.sendCount));
+        els.countRecv.setAttribute("data-count", String(state.recvCount));
+        els.progress.style.width = (state.progress * 100).toFixed(2) + "%";
+      }
+
+      function updateReadouts(est) {
+        if (state.phase === "transfer") {
+          els.readoutSend.innerHTML = "Sending · " + formatJ(state.currentSend);
+          els.readoutRecv.innerHTML = "Receiving · " + formatJ(state.currentRecv);
+        } else if (state.phase === "build") {
+          els.readoutSend.innerHTML = "Pages build · " + formatJ(state.currentSend) +
+            "<br>midpoint 900 J (450–1,350 J)";
+          els.readoutRecv.innerHTML = "Received · " + formatJ(state.lastRecv);
+        } else {
+          els.readoutSend.innerHTML = (state.sendCount ? "Last send · " + formatJ(state.lastSend) : "Idle") + "<br>" + formatJ(state.currentSend || state.lastSend || 0);
+          els.readoutRecv.innerHTML = (state.recvCount ? "Last receive · " + formatJ(state.lastRecv) : "Idle") + "<br>" + formatJ(state.currentRecv || state.lastRecv || 0);
+        }
+        if (est && state.phase !== "idle") {
+          var phaseLabel = state.phase === "build" ? "GitHub Pages build (est. 30–60 s)" : (est.tier.name + " · " + est.tier.speedLabel);
+          els.conduitMeta.innerHTML =
+            phaseLabel + " · " + est.size.label +
+            "<br><span class=\"live\">True time " + formatTime(est.seconds) +
+            " · On screen " + formatTime(est.animS) + "</span>";
+        }
+      }
+
+      function tick(now) {
+        state.dash = (state.dash + 0.6) % 16;
+        els.wirePath.setAttribute("stroke-dashoffset", String(-state.dash));
+
+        var pulse = 0.92 + 0.08 * Math.sin(now / 90);
+
+        if (state.phase === "transfer" && state.est) {
+          var t = (now - state.phaseStart) / 1000;
+          var p = Math.min(1, t / state.est.animS);
+          state.currentSend = state.est.sendTransferJ * p;
+          state.currentRecv = state.est.recvTransferJ * p;
+          state.packetT = p;
+          state.progress = state.est.buildJ ? p * 0.72 : p;
+          state.sendGlow = glowFromEnergy(state.est.sendTransferJ) * pulse;
+          state.recvGlow = glowFromEnergy(state.est.recvTransferJ) * pulse;
+          setPacket(p, true);
+          if (p >= 1) {
+            state.currentRecv = state.est.recvTransferJ;
+            state.lastRecv = state.est.recvTransferJ;
+            state.committedRecv += state.est.recvTransferJ;
+            state.currentRecv = 0;
+            state.recvCount += 1;
+            setPacket(1, false);
+            if (state.est.buildJ) {
+              state.phase = "build";
+              state.phaseStart = now;
+              state.currentSend = state.est.sendTransferJ;
+            } else {
+              completeSend(now);
+            }
+          }
+        } else if (state.phase === "build" && state.est) {
+          var tb = (now - state.phaseStart) / 1000;
+          var pb = Math.min(1, tb / BUILD_ANIM_S);
+          state.currentSend = state.est.sendTransferJ + state.est.buildJ * pb;
+          state.progress = 0.72 + pb * 0.28;
+          state.sendGlow = glowFromEnergy(state.est.buildJ) * pulse;
+          var dimP = Math.min(1, tb / DIM_S);
+          state.recvGlow = glowFromEnergy(state.est.recvTransferJ) * (1 - dimP);
+          setPacket(1, false);
+          if (pb >= 1) completeSend(now);
+        } else if (state.phase === "dim") {
+          var td = (now - state.dimStart) / 1000;
+          var pd = Math.min(1, td / DIM_S);
+          var ease = 1 - pd;
+          state.sendGlow *= 0;
+          state.sendGlow = state._dimFromSend * ease;
+          state.recvGlow = state._dimFromRecv * ease;
+          state.progress = 1 - pd;
+          if (pd >= 1) {
+            state.phase = "idle";
+            state.sendGlow = 0;
+            state.recvGlow = 0;
+            state.progress = 0;
+            state.currentSend = 0;
+            state.currentRecv = 0;
+            previewMeta();
+            if (els.auto.checked) {
+              state.autoTimer = setTimeout(function () {
+                if (els.auto.checked && state.phase === "idle") startSend();
+              }, AUTO_GAP_S * 1000);
+            }
+          }
+        } else {
+          previewMeta();
+        }
+
+        applyGlow(els.bulbSend, state.sendGlow);
+        applyGlow(els.bulbRecv, state.recvGlow);
+        updateHUD();
+        updateReadouts(state.est);
+        els.send.disabled = state.phase === "transfer" || state.phase === "build";
+
+        state.raf = requestAnimationFrame(tick);
+      }
+
+      function completeSend(now) {
+        var est = state.est;
+        state.currentSend = est.sendJ;
+        state.lastSend = est.sendJ;
+        state.committedSend += est.sendJ;
+        state.currentSend = 0;
+        state.sendCount += 1;
+        state._dimFromSend = state.sendGlow;
+        state._dimFromRecv = state.recvGlow;
+        state.phase = "dim";
+        state.dimStart = now;
+        state.progress = 1;
+      }
+
+      function startSend() {
+        if (state.phase === "transfer" || state.phase === "build") return;
+        if (state.autoTimer) {
+          clearTimeout(state.autoTimer);
+          state.autoTimer = 0;
+        }
+        state.est = currentInputs();
+        state.phase = "transfer";
+        state.phaseStart = performance.now();
+        state.currentSend = 0;
+        state.currentRecv = 0;
+        state.packetT = 0;
+        state.progress = 0;
+        setPacket(0, true);
+      }
+
+      function resetAll() {
+        if (state.autoTimer) {
+          clearTimeout(state.autoTimer);
+          state.autoTimer = 0;
+        }
+        els.auto.checked = false;
+        state.phase = "idle";
+        state.committedSend = 0;
+        state.committedRecv = 0;
+        state.currentSend = 0;
+        state.currentRecv = 0;
+        state.lastSend = 0;
+        state.lastRecv = 0;
+        state.sendCount = 0;
+        state.recvCount = 0;
+        state.sendGlow = 0;
+        state.recvGlow = 0;
+        state.packetT = 0;
+        state.progress = 0;
+        state.est = null;
+        setPacket(0, false);
+        applyGlow(els.bulbSend, 0);
+        applyGlow(els.bulbRecv, 0);
+        updateHUD();
+        updateReadouts(null);
+        previewMeta();
+        els.send.disabled = false;
+      }
+
+      els.send.addEventListener("click", startSend);
+      els.reset.addEventListener("click", resetAll);
+      els.tier.addEventListener("change", previewMeta);
+      els.size.addEventListener("change", previewMeta);
+      els.build.addEventListener("change", previewMeta);
+      els.auto.addEventListener("change", function () {
+        if (!els.auto.checked && state.autoTimer) {
+          clearTimeout(state.autoTimer);
+          state.autoTimer = 0;
+        } else if (els.auto.checked && state.phase === "idle") {
+          startSend();
+        }
+      });
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.code !== "Space" && ev.key !== " ") return;
+        var tag = (ev.target && ev.target.tagName) || "";
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || ev.target.isContentEditable) return;
+        ev.preventDefault();
+        startSend();
+      });
+
+      window.__EBC = {
+        startSend: startSend,
+        resetAll: resetAll,
+        estimate: function (tierId, sizeId, includeBuild) {
+          return estimate(TIERS[tierId], SIZES[sizeId], !!includeBuild);
+        },
+        getState: function () {
+          return {
+            phase: state.phase,
+            committedSend: state.committedSend,
+            committedRecv: state.committedRecv,
+            currentSend: state.currentSend,
+            currentRecv: state.currentRecv,
+            lastSend: state.lastSend,
+            lastRecv: state.lastRecv,
+            sendTotal: state.committedSend + state.currentSend,
+            recvTotal: state.committedRecv + state.currentRecv,
+            combined: state.committedSend + state.currentSend + state.committedRecv + state.currentRecv,
+            sendCount: state.sendCount,
+            recvCount: state.recvCount,
+            sendGlow: Number(els.bulbSend.getAttribute("data-glow") || 0),
+            recvGlow: Number(els.bulbRecv.getAttribute("data-glow") || 0),
+            perSendJ: Number(els.perSend.getAttribute("data-joules") || 0),
+            perRecvJ: Number(els.perRecv.getAttribute("data-joules") || 0)
+          };
+        }
+      };
+
+      setPacket(0, false);
+      applyGlow(els.bulbSend, 0);
+      applyGlow(els.bulbRecv, 0);
+      updateHUD();
+      previewMeta();
+      state.raf = requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
