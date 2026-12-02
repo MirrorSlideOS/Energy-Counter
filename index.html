@@ -687,136 +687,91 @@
       box-shadow: 0 0 10px rgba(0, 240, 255, 0.18);
     }
 
-    .decrypt {
-      margin: 0 4px 8px;
-      padding: 10px 10px 12px;
-      border: 1px solid rgba(196, 77, 255, 0.4);
-      background: linear-gradient(180deg, rgba(196, 77, 255, 0.08), rgba(0, 240, 255, 0.03));
+    .midblock {
+      position: absolute;
+      left: 50%;
+      top: 34%;
+      transform: translate(-50%, -50%);
+      width: min(300px, 94%);
+      z-index: 6;
+      padding: 8px 8px 10px;
+      border: 1px solid var(--gold);
+      background: rgba(8, 6, 16, 0.94);
+      box-shadow: 0 0 18px rgba(255, 213, 106, 0.28), 0 0 12px rgba(196, 77, 255, 0.25);
     }
 
-    .decrypt.is-fail {
+    .midblock[hidden] { display: none; }
+
+    .midblock.is-fail {
       border-color: #ff4d6a;
       box-shadow: 0 0 18px rgba(255, 77, 106, 0.55);
-      animation: vault-shake 0.45s linear;
+      animation: mid-shake 0.45s linear;
     }
 
-    @keyframes vault-shake {
-      0%, 100% { transform: translateX(0); }
-      15% { transform: translateX(-7px); }
-      30% { transform: translateX(6px); }
-      45% { transform: translateX(-5px); }
-      60% { transform: translateX(4px); }
-      75% { transform: translateX(-2px); }
+    @keyframes mid-shake {
+      0%, 100% { transform: translate(-50%, -50%); }
+      15% { transform: translate(calc(-50% - 7px), -50%); }
+      30% { transform: translate(calc(-50% + 6px), -50%); }
+      45% { transform: translate(calc(-50% - 5px), -50%); }
+      60% { transform: translate(calc(-50% + 4px), -50%); }
+      75% { transform: translate(calc(-50% - 2px), -50%); }
     }
 
-    .decrypt-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      align-items: baseline;
+    .midblock-kicker, #mid-status, #mid-queue {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .midblock-kicker { color: var(--gold); margin-bottom: 4px; }
+    #mid-status { margin-top: 6px; color: var(--muted); min-height: 1.1em; }
+    .midblock.is-fail #mid-status { color: #ff4d6a; }
+    #mid-queue { color: var(--cyan); min-height: 1em; }
+
+    .mid-cipher {
+      display: block;
       margin-bottom: 8px;
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
       font-size: 0.62rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--gold);
-    }
-
-    #vault-count { color: var(--cyan); }
-
-    .decrypt-queue {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .vault-empty {
-      font-size: 0.72rem;
-      color: var(--muted);
-      padding: 6px 2px;
-    }
-
-    .vault-item {
-      display: grid;
-      grid-template-columns: 72px minmax(0, 1fr);
-      gap: 8px;
-      align-items: center;
-      padding: 7px 8px;
-      border: 1px solid rgba(196, 77, 255, 0.35);
-      background: rgba(10, 8, 18, 0.72);
-    }
-
-    .vault-item.is-open {
-      border-color: rgba(0, 240, 255, 0.55);
-      box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
-    }
-
-    .vault-tag {
-      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: 0.62rem;
-      letter-spacing: 0.14em;
-      color: #ffb0c4;
-    }
-
-    .vault-item.is-open .vault-tag { color: var(--cyan); }
-
-    .vault-name {
-      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      color: var(--text);
-    }
-
-    .vault-cipher, .vault-plain {
-      grid-column: 1 / -1;
-      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: 0.68rem;
-      line-height: 1.45;
+      line-height: 1.4;
+      color: #e39bff;
       word-break: break-all;
     }
 
-    .vault-cipher { color: #e39bff; }
-    .vault-plain { color: var(--text); }
-
-    .decrypt-form {
+    .mid-form {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       align-items: flex-end;
     }
 
-    .decrypt-form input[type="text"] {
+    .mid-form input[type="text"] {
       color-scheme: dark;
       background: #140e22;
       color: var(--text);
       border: 1px solid rgba(0, 240, 255, 0.35);
-      padding: 8px 10px;
+      padding: 7px 8px;
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
-      font-size: 0.9rem;
-      letter-spacing: 0.14em;
-      min-width: 240px;
+      font-size: 0.84rem;
+      letter-spacing: 0.08em;
+      width: 168px;
       outline: none;
     }
 
-    .decrypt-form input[type="text"]:focus {
+    .mid-form input[type="text"]:focus {
       border-color: var(--cyan);
       box-shadow: 0 0 0 1px var(--cyan);
     }
 
-    #decrypt-status {
-      margin-top: 8px;
-      min-height: 1.2em;
+    .transit-queue {
+      margin-top: 6px;
+      min-height: 1em;
       font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
       font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
+      letter-spacing: 0.08em;
+      color: var(--cyan);
     }
-
-    .decrypt.is-fail #decrypt-status { color: #ff4d6a; }
-    #decrypt-status[data-state="ok"] { color: var(--cyan); }
 
     @media (max-width: 860px) {
       .stage-row {
@@ -839,7 +794,8 @@
       .osi-bridge-tag { writing-mode: horizontal-tb; }
       .osi-head { flex-wrap: wrap; }
       #osi-status { flex-basis: 100%; text-align: left; }
-      .decrypt-form input[type="text"] { min-width: 0; width: 100%; }
+      .midblock { width: min(280px, 96%); }
+      .mid-form input[type="text"] { width: 100%; }
     }
   </style>
 </head>
@@ -911,6 +867,18 @@
               <path d="M-2.5 3.5 C-5 2 -5.2 -1.5 -2.8 -4 C-1 -5.8 1 -5.8 2.8 -4 C5.2 -1.5 5 2 2.5 3.5 Z" fill="#ffb020" stroke="#fff3c4" stroke-width="0.6"/>
             </g>
           </svg>
+          <div id="midblock" class="midblock" data-midblock-marker="wire-midpoint-block" data-testid="midblock" data-blocked="0" hidden>
+            <div class="midblock-kicker">Wire midpoint · demo cipher</div>
+            <code id="mid-cipher" class="mid-cipher" data-testid="mid-cipher"></code>
+            <form id="mid-form" class="mid-form" autocomplete="off">
+              <label class="field">Decryption word
+                <input id="mid-key" data-testid="mid-key" type="text" spellcheck="false" autocomplete="off" placeholder="Type the word">
+              </label>
+              <button class="btn" id="mid-btn" data-testid="mid-btn" type="submit">Decrypt</button>
+            </form>
+            <p id="mid-status" data-testid="mid-status" data-state="idle">Demo cipher · AES-GCM</p>
+            <p id="mid-queue" data-testid="mid-queue"></p>
+          </div>
           <div class="conduit-meta" id="conduit-meta">
             Dial-up · 33.6 kbps<br>
             <span class="live">True time — · On screen —</span>
@@ -982,20 +950,6 @@
           </ol>
         </div>
       </div>
-      <section class="decrypt" id="decrypt-panel" data-decrypt-marker="demo-cipher-queue" data-testid="decrypt-panel" aria-label="Encrypted receiver vault">
-        <div class="decrypt-head">
-          <span>Receiver vault · demo cipher AES-GCM</span>
-          <span id="vault-count" data-testid="vault-count">Vault clear</span>
-        </div>
-        <ol class="decrypt-queue" id="decrypt-queue" data-testid="decrypt-queue"></ol>
-        <form id="decrypt-form" class="decrypt-form" autocomplete="off">
-          <label class="field">Decryption key
-            <input id="decrypt-key" data-testid="decrypt-key" type="text" spellcheck="false" autocomplete="off" placeholder="Type the exchanged key">
-          </label>
-          <button class="btn" id="decrypt-btn" data-testid="decrypt-btn" type="submit">Decrypt</button>
-        </form>
-        <p id="decrypt-status" data-testid="decrypt-status" data-state="idle">Demo cipher · AES-GCM. Case-insensitive.</p>
-      </section>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
     </section>
 
@@ -1056,7 +1010,8 @@
           <button class="btn reset" id="btn-reset" data-testid="reset-btn" type="button">Reset</button>
         </div>
       </div>
-      <p class="hint">Press <kbd>Space</kbd> to send. The wire crossing is log-compressed so a 25 min dial-up transfer crosses in about 8 s; each OSI layer adds a short step, longer on slower tiers. True time stays on the connection. Watch Session / Presentation for <kbd>KEY EXCHANGED</kbd>. The receive counts only after that key decrypts the locked bulb.</p>
+      <p class="hint">Press <kbd>Space</kbd> to send. The wire crossing is log-compressed so a 25 min dial-up transfer crosses in about 8 s; each OSI layer adds a short step, longer on slower tiers. True time stays on the connection. Watch the sender's Session and Presentation layers for <kbd>KEY EXCHANGED</kbd>. Halfway across the wire the bulb stops until you type that word. The receive counts at Application.</p>
+      <p id="transit-queue" class="transit-queue" data-testid="transit-queue"></p>
     </section>
 
     <section class="panel notes">
@@ -1069,7 +1024,7 @@
         <li>GitHub Pages build, when the toggle is on, adds a 900 J midpoint (range 450–1,350 J / 0.1–0.4 Wh) on the send side once per send.</li>
         <li>Home gear is always on, so the true marginal energy is near zero.</li>
         <li>The OSI drawing shows the bulb encapsulating from Application down to Physical, crossing the wire, then climbing to Application. It does not change the energy estimate.</li>
-        <li>At the receiver the payload is sealed with a demo cipher (AES-GCM). A short key is shown during the Session and Presentation steps. Receive energy and the receive count are applied only after that key decrypts the bulb.</li>
+        <li>Halfway across the wire the payload is sealed with a demo cipher (AES-GCM) and the bulb waits. The word is shown while the sender passes Session and Presentation. After the word decrypts it, the bulb finishes the receiver layers and the receive is counted at Application. That does not change the energy estimate.</li>
       </ul>
     </section>
 
@@ -1135,12 +1090,13 @@
         osiRecv: document.getElementById("osi-recv"),
         osiBridge: document.getElementById("osi-bridge"),
         keyReadout: document.getElementById("key-readout"),
-        decryptPanel: document.getElementById("decrypt-panel"),
-        decryptForm: document.getElementById("decrypt-form"),
-        decryptInput: document.getElementById("decrypt-key"),
-        decryptStatus: document.getElementById("decrypt-status"),
-        vaultList: document.getElementById("decrypt-queue"),
-        vaultCount: document.getElementById("vault-count")
+        midblock: document.getElementById("midblock"),
+        midForm: document.getElementById("mid-form"),
+        midInput: document.getElementById("mid-key"),
+        midStatus: document.getElementById("mid-status"),
+        midCipher: document.getElementById("mid-cipher"),
+        midQueue: document.getElementById("mid-queue"),
+        transitQueue: document.getElementById("transit-queue")
       };
 
       var state = {
@@ -1168,14 +1124,18 @@
         osiLayer: 0,
         osiTrail: [],
         osiLog: [],
-        vault: [],
+        queue: [],
         bulbSerial: 1,
         flight: 0,
         liveKey: "",
         shownKey: "",
         keyHot: false,
         seal: null,
-        arrivalDone: false,
+        blocked: false,
+        released: false,
+        blockBegan: 0,
+        pauseAccum: 0,
+        recvCommitted: false,
         decrypting: false,
         failTimer: 0
       };
@@ -1399,22 +1359,16 @@
         els.conduit.classList.toggle("is-crossing", phase === "wire");
       }
 
-      function normalizeKey(raw) {
-        var compact = String(raw || "").trim().replace(/\s+/g, "").toUpperCase().replace(/-/g, "");
-        if (/^[0-9A-F]{8}$/.test(compact)) return compact.slice(0, 4) + "-" + compact.slice(4);
-        return String(raw || "").trim().toUpperCase();
+      var EXCHANGE_WORDS = ["photon", "signal", "packet", "lumen", "prism", "vector"];
+
+      function normalizeWord(raw) {
+        return String(raw || "").trim().replace(/\s+/g, " ").toLowerCase();
       }
 
-      function generateExchangeKey() {
-        var alphabet = "0123456789ABCDEF";
-        var bytes = new Uint8Array(4);
+      function pickExchangeWord() {
+        var bytes = new Uint8Array(1);
         crypto.getRandomValues(bytes);
-        var chars = "";
-        for (var i = 0; i < 4; i++) {
-          chars += alphabet[bytes[i] >> 4];
-          chars += alphabet[bytes[i] & 15];
-        }
-        return chars.slice(0, 4) + "-" + chars.slice(4);
+        return EXCHANGE_WORDS[bytes[0] % EXCHANGE_WORDS.length];
       }
 
       function bytesToHex(buf) {
@@ -1429,7 +1383,7 @@
 
       function deriveAes(passphrase) {
         var enc = new TextEncoder();
-        return crypto.subtle.digest("SHA-256", enc.encode(normalizeKey(passphrase))).then(function (hash) {
+        return crypto.subtle.digest("SHA-256", enc.encode(normalizeWord(passphrase))).then(function (hash) {
           return crypto.subtle.importKey("raw", hash, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
         });
       }
@@ -1464,12 +1418,6 @@
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
 
-      function lockedCount() {
-        var n = 0;
-        for (var i = 0; i < state.vault.length; i++) if (state.vault[i].locked) n++;
-        return n;
-      }
-
       function renderKeyBanner() {
         var el = els.keyReadout;
         if (!state.shownKey) {
@@ -1485,93 +1433,102 @@
       }
 
       function noteKeyExchange(phase, layer) {
-        var hot = (phase === "send" || phase === "recv") && (layer === 5 || layer === 6) && !!state.liveKey;
+        var hot = phase === "send" && (layer === 5 || layer === 6) && !!state.liveKey;
         if (hot) state.shownKey = state.liveKey;
         state.keyHot = hot;
         renderKeyBanner();
       }
 
-      function renderVault() {
-        var pending = lockedCount();
-        var html = "";
-        if (!state.vault.length) {
-          html = '<li class="vault-empty">No bulbs waiting. Send one, watch the key exchange, then decrypt.</li>';
-        } else {
-          state.vault.forEach(function (item) {
-            if (item.locked) {
-              html += '<li class="vault-item is-locked" data-vault-id="' + item.id + '" data-locked="1">' +
-                '<span class="vault-tag">LOCKED</span><span class="vault-name">Bulb ' + item.id + '</span>' +
-                '<code class="vault-cipher">' + escapeHtml(item.hex) + '</code></li>';
-            } else {
-              html += '<li class="vault-item is-open" data-vault-id="' + item.id + '" data-locked="0">' +
-                '<span class="vault-tag">OPEN</span><span class="vault-name">Bulb ' + item.id + '</span>' +
-                '<span class="vault-plain">' + escapeHtml(item.plain) + '</span></li>';
-            }
-          });
+      function renderQueue() {
+        var n = state.queue.length;
+        var text = n ? (n + (n === 1 ? " bulb waiting behind this one" : " bulbs waiting behind this one")) : "";
+        els.midQueue.textContent = text;
+        els.transitQueue.textContent = n ? (n + (n === 1 ? " bulb queued" : " bulbs queued")) : "";
+      }
+
+      function hideMidblock() {
+        els.midblock.hidden = true;
+        els.midblock.setAttribute("data-blocked", "0");
+        els.midblock.classList.remove("is-fail");
+      }
+
+      function paintMidblock() {
+        if (!state.blocked) {
+          hideMidblock();
+          renderQueue();
+          return;
         }
-        els.vaultList.innerHTML = html;
-        els.vaultCount.textContent = pending ? (pending + " locked") : "Vault clear";
+        els.midblock.hidden = false;
+        els.midblock.setAttribute("data-blocked", "1");
+        if (state.seal && state.seal.hex) {
+          els.midCipher.textContent = state.seal.hex;
+          els.midForm.hidden = false;
+        } else {
+          els.midCipher.textContent = "Encrypting";
+          els.midForm.hidden = true;
+        }
+        renderQueue();
       }
 
       function showDecryptFail() {
-        var panel = els.decryptPanel;
+        var panel = els.midblock;
         panel.classList.remove("is-fail");
         void panel.offsetWidth;
         panel.classList.add("is-fail");
-        els.decryptStatus.textContent = "DECRYPT FAILED";
-        els.decryptStatus.setAttribute("data-state", "fail");
+        els.midStatus.textContent = "DECRYPT FAILED";
+        els.midStatus.setAttribute("data-state", "fail");
         if (state.failTimer) clearTimeout(state.failTimer);
         state.failTimer = setTimeout(function () {
           panel.classList.remove("is-fail");
-          if (els.decryptStatus.getAttribute("data-state") === "fail") {
-            els.decryptStatus.textContent = "Demo cipher · AES-GCM. Case-insensitive.";
-            els.decryptStatus.setAttribute("data-state", "idle");
+          if (els.midStatus.getAttribute("data-state") === "fail") {
+            els.midStatus.textContent = "Demo cipher · AES-GCM";
+            els.midStatus.setAttribute("data-state", "idle");
           }
         }, 1000);
       }
 
+      function releaseBlock(now) {
+        if (!state.blocked) return;
+        var tnow = now || performance.now();
+        state.pauseAccum += (tnow - state.blockBegan);
+        state.blocked = false;
+        state.released = true;
+        state.blockBegan = 0;
+        els.midInput.value = "";
+        els.midStatus.textContent = "Demo cipher · AES-GCM";
+        els.midStatus.setAttribute("data-state", "idle");
+        hideMidblock();
+        renderQueue();
+      }
+
       function onDecrypt(ev) {
         if (ev) ev.preventDefault();
-        if (state.decrypting) return;
-        var typed = normalizeKey(els.decryptInput.value);
-        var match = null;
-        for (var i = 0; i < state.vault.length; i++) {
-          if (state.vault[i].locked && state.vault[i].key === typed) {
-            match = state.vault[i];
-            break;
-          }
-        }
-        if (!match) {
+        if (!state.blocked || state.decrypting || !state.seal) return;
+        var typed = normalizeWord(els.midInput.value);
+        if (typed !== normalizeWord(state.liveKey)) {
           showDecryptFail();
           return;
         }
         state.decrypting = true;
         var flight = state.flight;
-        var item = match;
+        var item = state.seal;
         openPayload(item.iv, item.ct, typed).then(function (text) {
-          if (flight !== state.flight || !item.locked) return;
+          if (flight !== state.flight || !state.blocked) return;
           if (text !== item.plain) {
             showDecryptFail();
             return;
           }
-          item.locked = false;
-          item.plain = text;
-          state.committedRecv += item.recvJ;
-          state.lastRecv = item.recvJ;
-          state.currentRecv = 0;
-          state.recvCount += 1;
-          els.decryptPanel.classList.remove("is-fail");
-          els.decryptStatus.textContent = "DECRYPTED";
-          els.decryptStatus.setAttribute("data-state", "ok");
-          els.decryptInput.value = "";
-          renderVault();
-          updateHUD();
-          updateReadouts(state.est);
+          releaseBlock(performance.now());
         }).catch(function () {
-          if (flight === state.flight) showDecryptFail();
+          if (flight === state.flight && state.blocked) showDecryptFail();
         }).then(function () {
           state.decrypting = false;
         });
+      }
+
+      function transferElapsed(now) {
+        var extra = state.blocked ? (now - state.blockBegan) : 0;
+        return Math.max(0, (now - state.phaseStart - state.pauseAccum - extra) / 1000);
       }
 
       function paintOsi(phase, layer, trail, label) {
@@ -1596,7 +1553,7 @@
         for (var s = 7; s >= 1; s--) trail.push("send-" + s);
         trail.push("wire");
         for (var r = 1; r <= 7; r++) trail.push("recv-" + r);
-        var label = "Receiver · L7 Application — encrypted payload locked";
+        var label = "Receiver · L7 Application — HTTP/app delivery";
         if (extra) label += " · " + extra;
         paintOsi("done", 7, trail, label);
       }
@@ -1612,9 +1569,9 @@
 
       function updateHUD() {
         var perSend = (state.phase === "transfer" || state.phase === "build") ? state.currentSend : state.lastSend;
-        var perRecv = state.lastRecv;
+        var perRecv = (state.phase === "transfer") ? state.currentRecv : state.lastRecv;
         var sendTotal = state.committedSend + state.currentSend;
-        var recvTotal = state.committedRecv;
+        var recvTotal = state.committedRecv + state.currentRecv;
         setEnergyText(els.perSend, els.perSendWh, perSend);
         setEnergyText(els.perRecv, els.perRecvWh, perRecv);
         setEnergyText(els.totalSend, els.totalSendWh, sendTotal);
@@ -1629,20 +1586,19 @@
       }
 
       function updateReadouts(est) {
-        var pending = lockedCount();
-        if (state.phase === "transfer") {
+        if (state.phase === "transfer" && state.blocked) {
           els.readoutSend.innerHTML = "Sending · " + formatJ(state.currentSend);
-          els.readoutRecv.innerHTML = "In transit · locked until decrypt";
+          els.readoutRecv.innerHTML = "Blocked at midpoint";
+        } else if (state.phase === "transfer") {
+          els.readoutSend.innerHTML = "Sending · " + formatJ(state.currentSend);
+          els.readoutRecv.innerHTML = "Receiving · " + formatJ(state.currentRecv);
         } else if (state.phase === "build") {
           els.readoutSend.innerHTML = "Pages build · " + formatJ(state.currentSend) +
             "<br>midpoint 900 J (450–1,350 J)";
-          els.readoutRecv.innerHTML = pending ? ("Locked · " + pending + (pending === 1 ? " bulb" : " bulbs")) : "Idle";
-        } else if (pending) {
-          els.readoutSend.innerHTML = (state.sendCount ? "Last send · " + formatJ(state.lastSend) : "Idle") + "<br>" + formatJ(state.lastSend || 0);
-          els.readoutRecv.innerHTML = "Locked · " + pending + (pending === 1 ? " bulb" : " bulbs");
+          els.readoutRecv.innerHTML = "Received · " + formatJ(state.lastRecv);
         } else {
           els.readoutSend.innerHTML = (state.sendCount ? "Last send · " + formatJ(state.lastSend) : "Idle") + "<br>" + formatJ(state.currentSend || state.lastSend || 0);
-          els.readoutRecv.innerHTML = (state.recvCount ? "Last receive · " + formatJ(state.lastRecv) : "Idle") + "<br>" + formatJ(state.lastRecv || 0);
+          els.readoutRecv.innerHTML = (state.recvCount ? "Last receive · " + formatJ(state.lastRecv) : "Idle") + "<br>" + formatJ(state.currentRecv || state.lastRecv || 0);
         }
         if (est && state.phase !== "idle") {
           var phaseLabel = state.phase === "build" ? "GitHub Pages build (est. 30–60 s)" : (est.tier.name + " · " + est.tier.speedLabel);
@@ -1659,15 +1615,27 @@
         var pulse = 0.92 + 0.08 * Math.sin(now / 90);
 
         if (state.phase === "transfer" && state.est) {
-          var t = (now - state.phaseStart) / 1000;
           var tl = state.timeline || transferTimeline(state.est);
+          var mid = tl.step * 7 + tl.wire * 0.5;
+          var tLive = transferElapsed(now);
+          if (!state.released && tLive >= mid) {
+            if (!state.blocked) {
+              state.blocked = true;
+              state.blockBegan = now;
+              var overshoot = tLive - mid;
+              state.pauseAccum += overshoot * 1000;
+            }
+            tLive = mid;
+          }
+          var t = Math.min(tLive, tl.total);
           var p = Math.min(1, t / tl.total);
           state.currentSend = state.est.sendTransferJ * p;
-          state.currentRecv = 0;
+          state.currentRecv = state.est.recvTransferJ * p;
           state.progress = state.est.buildJ ? p * 0.72 : p;
-          var view = osiView(Math.min(t, tl.total), tl);
+          var view = osiView(t, tl);
           rememberOsi(view.trail);
           paintOsi(view.phase, view.layer, view.trail, view.label);
+          paintMidblock();
           if (view.phase === "wire") {
             var wireT = (t - tl.step * 7) / tl.wire;
             state.packetT = Math.max(0, Math.min(1, wireT));
@@ -1683,8 +1651,21 @@
           var recvVis = view.phase === "send" ? 0.22 : (view.phase === "wire" ? 0.6 : 1);
           state.sendGlow = glowFromEnergy(state.est.sendTransferJ) * pulse * sendVis;
           state.recvGlow = glowFromEnergy(state.est.recvTransferJ) * pulse * recvVis;
-          if (p >= 1 && view.phase === "recv" && view.layer === 7) {
-            finishArrival(now);
+          if (!state.blocked && !state.recvCommitted && p >= 1 && view.phase === "recv" && view.layer === 7) {
+            state.recvCommitted = true;
+            state.currentRecv = state.est.recvTransferJ;
+            state.lastRecv = state.est.recvTransferJ;
+            state.committedRecv += state.est.recvTransferJ;
+            state.currentRecv = 0;
+            state.recvCount += 1;
+            setPacket(1, false);
+            if (state.est.buildJ) {
+              state.phase = "build";
+              state.phaseStart = now;
+              state.currentSend = state.est.sendTransferJ;
+            } else {
+              completeSend(now);
+            }
           }
         } else if (state.phase === "build" && state.est) {
           var tb = (now - state.phaseStart) / 1000;
@@ -1715,7 +1696,8 @@
             state.currentRecv = 0;
             renderOsiIdle();
             previewMeta();
-            if (els.auto.checked) {
+            hideMidblock();
+            if (!pumpQueue() && els.auto.checked) {
               state.autoTimer = setTimeout(function () {
                 if (els.auto.checked && state.phase === "idle") startSend();
               }, AUTO_GAP_S * 1000);
@@ -1730,28 +1712,9 @@
         applyGlow(els.bulbRecv, state.recvGlow);
         updateHUD();
         updateReadouts(state.est);
-        els.send.disabled = state.phase === "transfer" || state.phase === "build";
+        els.send.disabled = (state.phase === "transfer" || state.phase === "build") && !state.blocked;
 
         state.raf = requestAnimationFrame(tick);
-      }
-
-      function finishArrival(now) {
-        if (state.arrivalDone) return true;
-        if (!state.seal) return false;
-        state.arrivalDone = true;
-        state.vault.push(state.seal);
-        state.seal = null;
-        state.currentRecv = 0;
-        renderVault();
-        setPacket(1, false);
-        if (state.est.buildJ) {
-          state.phase = "build";
-          state.phaseStart = now;
-          state.currentSend = state.est.sendTransferJ;
-        } else {
-          completeSend(now);
-        }
-        return true;
       }
 
       function completeSend(now) {
@@ -1768,21 +1731,34 @@
         state.progress = 1;
       }
 
-      function startSend() {
-        if (state.phase === "transfer" || state.phase === "build") return;
+      function pumpQueue() {
+        if (state.phase !== "idle" || !state.queue.length) return false;
+        beginFlight(state.queue.shift());
+        renderQueue();
+        return true;
+      }
+
+      function beginFlight(job) {
         if (state.autoTimer) {
           clearTimeout(state.autoTimer);
           state.autoTimer = 0;
         }
-        state.est = currentInputs();
+        state.est = job
+          ? estimate(TIERS[job.tierId], SIZES[job.sizeId], !!job.includeBuild)
+          : currentInputs();
         state.timeline = transferTimeline(state.est);
         state.osiLog = [];
         state.flight += 1;
-        state.liveKey = generateExchangeKey();
+        state.liveKey = pickExchangeWord();
         state.shownKey = "";
         state.keyHot = false;
         state.seal = null;
-        state.arrivalDone = false;
+        state.blocked = false;
+        state.released = false;
+        state.blockBegan = 0;
+        state.pauseAccum = 0;
+        state.recvCommitted = false;
+        state.decrypting = false;
         state.phase = "transfer";
         state.phaseStart = performance.now();
         state.currentSend = 0;
@@ -1791,7 +1767,6 @@
         state.progress = 0;
         var flight = state.flight;
         var serial = state.bulbSerial;
-        var recvJ = state.est.recvTransferJ;
         var plain = payloadText(serial, state.est);
         var key = state.liveKey;
         state.bulbSerial += 1;
@@ -1803,19 +1778,32 @@
             hex: sealed.hex,
             iv: sealed.iv,
             ct: sealed.ct,
-            key: normalizeKey(key),
-            recvJ: recvJ,
-            locked: true
+            word: key
           };
         }).catch(function () {
           if (flight !== state.flight) return;
           state.seal = null;
         });
+        hideMidblock();
         setPacket(0, false);
         renderKeyBanner();
         var opening = osiView(0, state.timeline);
         rememberOsi(opening.trail);
         paintOsi(opening.phase, opening.layer, opening.trail, opening.label);
+      }
+
+      function startSend() {
+        if (state.blocked) {
+          state.queue.push({
+            tierId: els.tier.value,
+            sizeId: els.size.value,
+            includeBuild: !!els.build.checked
+          });
+          renderQueue();
+          return;
+        }
+        if (state.phase === "transfer" || state.phase === "build") return;
+        beginFlight(null);
       }
 
       function resetAll() {
@@ -1841,28 +1829,33 @@
         state.timeline = null;
         state.osiLog = [];
         state.flight += 1;
-        state.vault = [];
+        state.queue = [];
         state.bulbSerial = 1;
         state.liveKey = "";
         state.shownKey = "";
         state.keyHot = false;
         state.seal = null;
-        state.arrivalDone = false;
+        state.blocked = false;
+        state.released = false;
+        state.blockBegan = 0;
+        state.pauseAccum = 0;
+        state.recvCommitted = false;
         state.decrypting = false;
         if (state.failTimer) {
           clearTimeout(state.failTimer);
           state.failTimer = 0;
         }
-        els.decryptInput.value = "";
-        els.decryptPanel.classList.remove("is-fail");
-        els.decryptStatus.textContent = "Demo cipher · AES-GCM. Case-insensitive.";
-        els.decryptStatus.setAttribute("data-state", "idle");
+        els.midInput.value = "";
+        els.midStatus.textContent = "Demo cipher · AES-GCM";
+        els.midStatus.setAttribute("data-state", "idle");
+        els.midCipher.textContent = "";
+        hideMidblock();
+        renderQueue();
         setPacket(0, false);
         applyGlow(els.bulbSend, 0);
         applyGlow(els.bulbRecv, 0);
         renderOsiIdle();
         renderKeyBanner();
-        renderVault();
         updateHUD();
         updateReadouts(null);
         previewMeta();
@@ -1871,7 +1864,7 @@
 
       els.send.addEventListener("click", startSend);
       els.reset.addEventListener("click", resetAll);
-      els.decryptForm.addEventListener("submit", onDecrypt);
+      els.midForm.addEventListener("submit", onDecrypt);
       els.tier.addEventListener("change", previewMeta);
       els.size.addEventListener("change", previewMeta);
       els.build.addEventListener("change", previewMeta);
@@ -1920,9 +1913,10 @@
             osiLayer: state.osiLayer,
             osiTrail: state.osiTrail.slice(),
             osiLog: state.osiLog.slice(),
-            vaultLocked: lockedCount(),
-            vaultOpen: state.vault.length - lockedCount(),
+            blocked: state.blocked,
+            queue: state.queue.length,
             shownKey: state.shownKey,
+            packetT: state.packetT,
             bulbSerial: state.bulbSerial
           };
         }
@@ -1933,7 +1927,8 @@
       applyGlow(els.bulbRecv, 0);
       renderOsiIdle();
       renderKeyBanner();
-      renderVault();
+      hideMidblock();
+      renderQueue();
       updateHUD();
       previewMeta();
       state.raf = requestAnimationFrame(tick);
