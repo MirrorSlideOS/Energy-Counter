@@ -453,6 +453,172 @@
       color: var(--text);
     }
 
+    .osi {
+      margin: 12px 4px 8px;
+      padding: 8px 10px 10px;
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      background: linear-gradient(180deg, rgba(196, 77, 255, 0.07), rgba(0, 240, 255, 0.03));
+    }
+
+    .osi-kicker {
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .osi-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: baseline;
+      margin-bottom: 6px;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .osi-head .dir-send { color: var(--cyan); }
+    .osi-head .dir-recv { color: #e39bff; }
+
+    #osi-status {
+      color: var(--text);
+      letter-spacing: 0.04em;
+      text-transform: none;
+      text-align: center;
+      flex: 1;
+    }
+
+    .osi-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .osi-stack {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .osi-layer {
+      display: grid;
+      grid-template-columns: 12px 16px 108px minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 7px;
+      border: 1px solid rgba(196, 77, 255, 0.22);
+      background: rgba(12, 9, 20, 0.72);
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.64rem;
+      color: var(--muted);
+      transition: border-color 0.12s linear, box-shadow 0.12s linear, background 0.12s linear, color 0.12s linear;
+    }
+
+    .osi-layer .n { color: #e39bff; }
+    .osi-layer .name { color: var(--text); letter-spacing: 0.03em; }
+    .osi-layer .note {
+      text-align: right;
+      color: var(--muted);
+      font-size: 0.58rem;
+      letter-spacing: 0.01em;
+    }
+
+    .osi-packet {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6d0, #ffd56a 42%, #ffb020 72%);
+      box-shadow: 0 0 0 rgba(255, 213, 106, 0);
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.12s linear, transform 0.12s linear;
+    }
+
+    .osi-layer.is-done {
+      border-color: rgba(0, 240, 255, 0.35);
+      color: var(--text);
+      background: rgba(0, 240, 255, 0.045);
+    }
+
+    .osi-layer.is-done .n { color: var(--cyan); }
+
+    .osi-layer.is-active {
+      border-color: var(--cyan);
+      color: #fff;
+      background: rgba(0, 240, 255, 0.12);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.38), inset 0 0 10px rgba(196, 77, 255, 0.3);
+    }
+
+    .osi-layer.is-active .note { color: var(--gold); }
+    .osi-layer.is-active .osi-packet {
+      opacity: 1;
+      transform: scale(1);
+      box-shadow: 0 0 8px #ffd56a, 0 0 14px rgba(196, 77, 255, 0.7);
+    }
+
+    .osi-stack.recv .osi-layer.is-active {
+      border-color: var(--purple);
+      box-shadow: 0 0 14px rgba(196, 77, 255, 0.5), inset 0 0 10px rgba(0, 240, 255, 0.16);
+    }
+
+    .osi-layer.is-wait { border-color: rgba(0, 240, 255, 0.4); }
+
+    .osi-bridge {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .osi-bridge-line {
+      position: absolute;
+      left: 50%;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, var(--purple), var(--cyan) 78%, var(--gold));
+      opacity: 0.45;
+    }
+
+    .osi-bridge-tag {
+      position: relative;
+      z-index: 1;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      writing-mode: vertical-rl;
+      background: rgba(7, 6, 13, 0.88);
+      padding: 6px 2px;
+      border: 1px solid rgba(196, 77, 255, 0.28);
+    }
+
+    .osi-bridge.is-live .osi-bridge-line {
+      opacity: 1;
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .osi-bridge.is-live .osi-bridge-tag {
+      color: var(--gold);
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+    }
+
+    .conduit.is-crossing #wire-path {
+      stroke-width: 3.2;
+      filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.85));
+    }
+
     .notes {
       padding: 12px 16px 10px;
       margin-bottom: 10px;
@@ -499,6 +665,20 @@
       }
       .hud { grid-template-columns: 1fr 1fr; }
       .toggles { margin-left: 0; }
+      .osi-grid { grid-template-columns: 1fr; }
+      .osi-bridge { min-height: 36px; }
+      .osi-bridge-line {
+        top: 50%;
+        bottom: auto;
+        left: 8px;
+        right: 8px;
+        width: auto;
+        height: 2px;
+        transform: none;
+      }
+      .osi-bridge-tag { writing-mode: horizontal-tb; }
+      .osi-head { flex-wrap: wrap; }
+      #osi-status { flex-basis: 100%; text-align: left; }
     }
   </style>
 </head>
@@ -546,7 +726,7 @@
           <div class="station-readout" id="readout-send">Idle<br>0.0 J</div>
         </div>
 
-        <div class="conduit" aria-hidden="true">
+        <div class="conduit" id="conduit" aria-hidden="true">
           <svg id="wire-svg" viewBox="0 0 600 220" preserveAspectRatio="none">
             <defs>
               <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
@@ -606,6 +786,38 @@
             </svg>
           </div>
           <div class="station-readout" id="readout-recv">Idle<br>0.0 J</div>
+        </div>
+      </div>
+      <div class="osi" id="osi-panel" role="region" aria-label="OSI seven-layer exchange" data-testid="osi-panel" data-osi-marker="osi-seven-layer" data-osi-phase="idle" data-osi-layer="0" data-osi-trail="">
+        <div class="osi-kicker">OSI seven-layer model</div>
+        <div class="osi-head">
+          <span class="dir-send">Sender · encapsulate 7 → 1</span>
+          <span id="osi-status" data-testid="osi-status">OSI seven-layer model · waiting at Application</span>
+          <span class="dir-recv">Receiver · decapsulate 1 → 7</span>
+        </div>
+        <div class="osi-grid">
+          <ol class="osi-stack send" id="osi-send" aria-label="Sender OSI layers">
+            <li class="osi-layer" data-layer="7" data-name="Application" data-note="HTTP/app delivery"><span class="osi-packet" aria-hidden="true"></span><span class="n">7</span><span class="name">Application</span><span class="note">HTTP/app delivery</span></li>
+            <li class="osi-layer" data-layer="6" data-name="Presentation" data-note="encoding/compression"><span class="osi-packet" aria-hidden="true"></span><span class="n">6</span><span class="name">Presentation</span><span class="note">encoding/compression</span></li>
+            <li class="osi-layer" data-layer="5" data-name="Session" data-note="session setup"><span class="osi-packet" aria-hidden="true"></span><span class="n">5</span><span class="name">Session</span><span class="note">session setup</span></li>
+            <li class="osi-layer" data-layer="4" data-name="Transport" data-note="TCP segments"><span class="osi-packet" aria-hidden="true"></span><span class="n">4</span><span class="name">Transport</span><span class="note">TCP segments</span></li>
+            <li class="osi-layer" data-layer="3" data-name="Network" data-note="IP routing"><span class="osi-packet" aria-hidden="true"></span><span class="n">3</span><span class="name">Network</span><span class="note">IP routing</span></li>
+            <li class="osi-layer" data-layer="2" data-name="Data Link" data-note="frames/MAC"><span class="osi-packet" aria-hidden="true"></span><span class="n">2</span><span class="name">Data Link</span><span class="note">frames/MAC</span></li>
+            <li class="osi-layer" data-layer="1" data-name="Physical" data-note="bits on the wire"><span class="osi-packet" aria-hidden="true"></span><span class="n">1</span><span class="name">Physical</span><span class="note">bits on the wire</span></li>
+          </ol>
+          <div class="osi-bridge" id="osi-bridge" aria-hidden="true">
+            <div class="osi-bridge-line"></div>
+            <div class="osi-bridge-tag">wire</div>
+          </div>
+          <ol class="osi-stack recv" id="osi-recv" aria-label="Receiver OSI layers">
+            <li class="osi-layer" data-layer="7" data-name="Application" data-note="HTTP/app delivery"><span class="osi-packet" aria-hidden="true"></span><span class="n">7</span><span class="name">Application</span><span class="note">HTTP/app delivery</span></li>
+            <li class="osi-layer" data-layer="6" data-name="Presentation" data-note="encoding/compression"><span class="osi-packet" aria-hidden="true"></span><span class="n">6</span><span class="name">Presentation</span><span class="note">encoding/compression</span></li>
+            <li class="osi-layer" data-layer="5" data-name="Session" data-note="session setup"><span class="osi-packet" aria-hidden="true"></span><span class="n">5</span><span class="name">Session</span><span class="note">session setup</span></li>
+            <li class="osi-layer" data-layer="4" data-name="Transport" data-note="TCP segments"><span class="osi-packet" aria-hidden="true"></span><span class="n">4</span><span class="name">Transport</span><span class="note">TCP segments</span></li>
+            <li class="osi-layer" data-layer="3" data-name="Network" data-note="IP routing"><span class="osi-packet" aria-hidden="true"></span><span class="n">3</span><span class="name">Network</span><span class="note">IP routing</span></li>
+            <li class="osi-layer" data-layer="2" data-name="Data Link" data-note="frames/MAC"><span class="osi-packet" aria-hidden="true"></span><span class="n">2</span><span class="name">Data Link</span><span class="note">frames/MAC</span></li>
+            <li class="osi-layer" data-layer="1" data-name="Physical" data-note="bits on the wire"><span class="osi-packet" aria-hidden="true"></span><span class="n">1</span><span class="name">Physical</span><span class="note">bits on the wire</span></li>
+          </ol>
         </div>
       </div>
       <div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
@@ -668,7 +880,7 @@
           <button class="btn reset" id="btn-reset" data-testid="reset-btn" type="button">Reset</button>
         </div>
       </div>
-      <p class="hint">Press <kbd>Space</kbd> to send. On-screen travel is log-compressed so a 25 min dial-up transfer plays in about 8 s; the true time is shown on the connection.</p>
+      <p class="hint">Press <kbd>Space</kbd> to send. The wire crossing is log-compressed so a 25 min dial-up transfer crosses in about 8 s; each OSI layer adds a short step, longer on slower tiers. True time stays on the connection. The receive counts only after the packet reaches Application.</p>
     </section>
 
     <section class="panel notes">
@@ -680,6 +892,7 @@
         <li>Receive energy assumes the receiver sees the same network share (21.6 J/MB) plus its own gear at the same tier for the same download time. This is an assumption.</li>
         <li>GitHub Pages build, when the toggle is on, adds a 900 J midpoint (range 450–1,350 J / 0.1–0.4 Wh) on the send side once per send.</li>
         <li>Home gear is always on, so the true marginal energy is near zero.</li>
+        <li>The OSI drawing shows the bulb encapsulating from Application down to Physical, crossing the wire, then climbing to Application. It does not change the energy estimate. The receive is counted only after Application.</li>
       </ul>
     </section>
 
@@ -695,6 +908,7 @@
       var BUILD_ANIM_S = 1.35;
       var DIM_S = 0.7;
       var AUTO_GAP_S = 0.45;
+      var OSI_STEP_S = { dialup: 0.42, dsl: 0.30, cable: 0.22, fiber: 0.16 };
 
       var TIERS = {
         dialup: { id: "dialup", name: "Dial-up", speedLabel: "33.6 kbps", bps: 33600, watts: 5 },
@@ -736,7 +950,13 @@
         conduitMeta: document.getElementById("conduit-meta"),
         progress: document.getElementById("progress-bar"),
         packet: document.getElementById("packet"),
-        wirePath: document.getElementById("wire-path")
+        wirePath: document.getElementById("wire-path"),
+        conduit: document.getElementById("conduit"),
+        osiPanel: document.getElementById("osi-panel"),
+        osiStatus: document.getElementById("osi-status"),
+        osiSend: document.getElementById("osi-send"),
+        osiRecv: document.getElementById("osi-recv"),
+        osiBridge: document.getElementById("osi-bridge")
       };
 
       var state = {
@@ -758,11 +978,22 @@
         dimStart: 0,
         autoTimer: 0,
         raf: 0,
-        dash: 0
+        dash: 0,
+        timeline: null,
+        osiPhase: "idle",
+        osiLayer: 0,
+        osiTrail: [],
+        osiLog: []
       };
 
       function animDuration(realSeconds) {
         return 0.4 + 2.5 * Math.log10(1 + realSeconds);
+      }
+
+      function transferTimeline(est) {
+        var step = OSI_STEP_S[est.tier.id] || 0.22;
+        var wire = est.animS;
+        return { step: step, wire: wire, total: step * 14 + wire };
       }
 
       function estimate(tier, size, includeBuild) {
@@ -876,16 +1107,136 @@
         els.packet.setAttribute("opacity", visible ? "1" : "0");
       }
 
+      function layerMeta(n) {
+        var node = els.osiSend.querySelector('.osi-layer[data-layer="' + n + '"]');
+        return {
+          n: n,
+          name: node ? node.getAttribute("data-name") : "",
+          note: node ? node.getAttribute("data-note") : ""
+        };
+      }
+
+      function onScreenDetail(est) {
+        var tl = transferTimeline(est);
+        return "True time " + formatTime(est.seconds) +
+          " · On screen " + formatTime(tl.total) +
+          " · wire " + formatTime(tl.wire) +
+          (est.includeBuild ? " + " + formatTime(BUILD_ANIM_S) + " build" : "");
+      }
+
+      function rememberOsi(trail) {
+        for (var i = 0; i < trail.length; i++) {
+          if (state.osiLog.indexOf(trail[i]) === -1) state.osiLog.push(trail[i]);
+        }
+      }
+
+      function osiView(elapsed, tl) {
+        var step = tl.step;
+        var senderSpan = step * 7;
+        var wireEnd = senderSpan + tl.wire;
+        var phase;
+        var layer;
+        var t = Math.max(0, elapsed);
+        if (t >= tl.total) {
+          phase = "recv";
+          layer = 7;
+        } else if (t >= wireEnd) {
+          phase = "recv";
+          layer = Math.min(6, Math.floor((t - wireEnd) / step)) + 1;
+        } else if (t >= senderSpan) {
+          phase = "wire";
+          layer = 1;
+        } else {
+          phase = "send";
+          layer = 7 - Math.min(6, Math.floor(t / step));
+        }
+
+        var trail = [];
+        var sendCount = phase === "send" ? (7 - layer + 1) : 7;
+        for (var s = 0; s < sendCount; s++) trail.push("send-" + (7 - s));
+        if (phase === "wire" || phase === "recv") trail.push("wire");
+        if (phase === "recv") {
+          for (var r = 1; r <= layer; r++) trail.push("recv-" + r);
+        }
+
+        var label;
+        if (phase === "wire") {
+          label = "Crossing the wire — bits on the wire";
+        } else {
+          var info = layerMeta(layer);
+          label = (phase === "send" ? "Sender" : "Receiver") +
+            " · L" + layer + " " + info.name + " — " + info.note;
+        }
+        return { phase: phase, layer: layer, trail: trail, label: label };
+      }
+
+      function applyOsiClasses(phase, layer) {
+        ["send", "recv"].forEach(function (side) {
+          var root = side === "send" ? els.osiSend : els.osiRecv;
+          var nodes = root.querySelectorAll(".osi-layer");
+          nodes.forEach(function (node) {
+            var n = Number(node.getAttribute("data-layer"));
+            var active = false;
+            var done = false;
+            var wait = false;
+            if (phase === "idle") {
+              wait = side === "send" && n === 7;
+            } else if (phase === "send" && side === "send") {
+              active = n === layer;
+              done = n > layer;
+            } else if (phase === "wire") {
+              if (side === "send") done = true;
+            } else if (phase === "recv") {
+              if (side === "send") done = true;
+              else {
+                active = n === layer;
+                done = n < layer;
+              }
+            } else if (phase === "done") {
+              done = true;
+              active = side === "recv" && n === 7;
+            }
+            node.classList.toggle("is-active", active);
+            node.classList.toggle("is-done", done && !active);
+            node.classList.toggle("is-wait", wait);
+          });
+        });
+        els.osiBridge.classList.toggle("is-live", phase === "wire");
+        els.conduit.classList.toggle("is-crossing", phase === "wire");
+      }
+
+      function paintOsi(phase, layer, trail, label) {
+        state.osiPhase = phase;
+        state.osiLayer = layer;
+        state.osiTrail = trail.slice();
+        els.osiPanel.setAttribute("data-osi-phase", phase);
+        els.osiPanel.setAttribute("data-osi-layer", String(layer));
+        els.osiPanel.setAttribute("data-osi-trail", trail.join(" "));
+        els.osiStatus.textContent = label;
+        applyOsiClasses(phase, layer);
+      }
+
+      function renderOsiIdle() {
+        paintOsi("idle", 0, [], "OSI seven-layer model · waiting at Application");
+      }
+
+      function renderOsiDelivered(extra) {
+        var trail = [];
+        for (var s = 7; s >= 1; s--) trail.push("send-" + s);
+        trail.push("wire");
+        for (var r = 1; r <= 7; r++) trail.push("recv-" + r);
+        var label = "Receiver · L7 Application — HTTP/app delivery";
+        if (extra) label += " · " + extra;
+        paintOsi("done", 7, trail, label);
+      }
+
       function previewMeta() {
         if (state.phase !== "idle") return;
         var est = currentInputs();
         els.conduitMeta.innerHTML =
           est.tier.name + " · " + est.tier.speedLabel + " · " + est.size.label +
           (est.includeBuild ? " · Pages build on" : "") +
-          "<br><span class=\"live\">True time " + formatTime(est.seconds) +
-          " · On screen " + formatTime(est.animS) +
-          (est.includeBuild ? " + " + formatTime(BUILD_ANIM_S) + " build" : "") +
-          "</span>";
+          "<br><span class=\"live\">" + onScreenDetail(est) + "</span>";
       }
 
       function updateHUD() {
@@ -922,8 +1273,7 @@
           var phaseLabel = state.phase === "build" ? "GitHub Pages build (est. 30–60 s)" : (est.tier.name + " · " + est.tier.speedLabel);
           els.conduitMeta.innerHTML =
             phaseLabel + " · " + est.size.label +
-            "<br><span class=\"live\">True time " + formatTime(est.seconds) +
-            " · On screen " + formatTime(est.animS) + "</span>";
+            "<br><span class=\"live\">" + onScreenDetail(est) + "</span>";
         }
       }
 
@@ -935,15 +1285,30 @@
 
         if (state.phase === "transfer" && state.est) {
           var t = (now - state.phaseStart) / 1000;
-          var p = Math.min(1, t / state.est.animS);
+          var tl = state.timeline || transferTimeline(state.est);
+          var p = Math.min(1, t / tl.total);
           state.currentSend = state.est.sendTransferJ * p;
           state.currentRecv = state.est.recvTransferJ * p;
-          state.packetT = p;
           state.progress = state.est.buildJ ? p * 0.72 : p;
-          state.sendGlow = glowFromEnergy(state.est.sendTransferJ) * pulse;
-          state.recvGlow = glowFromEnergy(state.est.recvTransferJ) * pulse;
-          setPacket(p, true);
-          if (p >= 1) {
+          var view = osiView(Math.min(t, tl.total), tl);
+          rememberOsi(view.trail);
+          paintOsi(view.phase, view.layer, view.trail, view.label);
+          if (view.phase === "wire") {
+            var wireT = (t - tl.step * 7) / tl.wire;
+            state.packetT = Math.max(0, Math.min(1, wireT));
+            setPacket(state.packetT, true);
+          } else if (view.phase === "recv") {
+            state.packetT = 1;
+            setPacket(1, false);
+          } else {
+            state.packetT = 0;
+            setPacket(0, false);
+          }
+          var sendVis = view.phase === "recv" ? 0.4 : 1;
+          var recvVis = view.phase === "send" ? 0.22 : (view.phase === "wire" ? 0.6 : 1);
+          state.sendGlow = glowFromEnergy(state.est.sendTransferJ) * pulse * sendVis;
+          state.recvGlow = glowFromEnergy(state.est.recvTransferJ) * pulse * recvVis;
+          if (p >= 1 && view.phase === "recv" && view.layer === 7) {
             state.currentRecv = state.est.recvTransferJ;
             state.lastRecv = state.est.recvTransferJ;
             state.committedRecv += state.est.recvTransferJ;
@@ -967,6 +1332,7 @@
           var dimP = Math.min(1, tb / DIM_S);
           state.recvGlow = glowFromEnergy(state.est.recvTransferJ) * (1 - dimP);
           setPacket(1, false);
+          renderOsiDelivered("Pages build");
           if (pb >= 1) completeSend(now);
         } else if (state.phase === "dim") {
           var td = (now - state.dimStart) / 1000;
@@ -976,6 +1342,7 @@
           state.sendGlow = state._dimFromSend * ease;
           state.recvGlow = state._dimFromRecv * ease;
           state.progress = 1 - pd;
+          renderOsiDelivered();
           if (pd >= 1) {
             state.phase = "idle";
             state.sendGlow = 0;
@@ -983,6 +1350,7 @@
             state.progress = 0;
             state.currentSend = 0;
             state.currentRecv = 0;
+            renderOsiIdle();
             previewMeta();
             if (els.auto.checked) {
               state.autoTimer = setTimeout(function () {
@@ -991,6 +1359,7 @@
             }
           }
         } else {
+          renderOsiIdle();
           previewMeta();
         }
 
@@ -1024,13 +1393,18 @@
           state.autoTimer = 0;
         }
         state.est = currentInputs();
+        state.timeline = transferTimeline(state.est);
+        state.osiLog = [];
         state.phase = "transfer";
         state.phaseStart = performance.now();
         state.currentSend = 0;
         state.currentRecv = 0;
         state.packetT = 0;
         state.progress = 0;
-        setPacket(0, true);
+        setPacket(0, false);
+        var opening = osiView(0, state.timeline);
+        rememberOsi(opening.trail);
+        paintOsi(opening.phase, opening.layer, opening.trail, opening.label);
       }
 
       function resetAll() {
@@ -1053,9 +1427,12 @@
         state.packetT = 0;
         state.progress = 0;
         state.est = null;
+        state.timeline = null;
+        state.osiLog = [];
         setPacket(0, false);
         applyGlow(els.bulbSend, 0);
         applyGlow(els.bulbRecv, 0);
+        renderOsiIdle();
         updateHUD();
         updateReadouts(null);
         previewMeta();
@@ -1107,7 +1484,11 @@
             sendGlow: Number(els.bulbSend.getAttribute("data-glow") || 0),
             recvGlow: Number(els.bulbRecv.getAttribute("data-glow") || 0),
             perSendJ: Number(els.perSend.getAttribute("data-joules") || 0),
-            perRecvJ: Number(els.perRecv.getAttribute("data-joules") || 0)
+            perRecvJ: Number(els.perRecv.getAttribute("data-joules") || 0),
+            osiPhase: state.osiPhase,
+            osiLayer: state.osiLayer,
+            osiTrail: state.osiTrail.slice(),
+            osiLog: state.osiLog.slice()
           };
         }
       };
@@ -1115,6 +1496,7 @@
       setPacket(0, false);
       applyGlow(els.bulbSend, 0);
       applyGlow(els.bulbRecv, 0);
+      renderOsiIdle();
       updateHUD();
       previewMeta();
       state.raf = requestAnimationFrame(tick);
